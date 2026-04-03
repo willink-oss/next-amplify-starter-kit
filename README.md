@@ -5,37 +5,30 @@
 [![CI](https://github.com/i-Willink-Inc/next-amplify-starter-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/i-Willink-Inc/next-amplify-starter-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A starter kit aggregating modern web development best practices. Features a monorepo structure with Next.js + AWS Amplify + CDK to launch web sites fastest and provide a scalable foundation.
+A production-ready monorepo starter kit for building and deploying web applications with **Next.js 16**, **AWS Amplify**, and **AWS CDK**. Ship fast, scale confidently.
 
----
+## Why This Kit?
 
-## 📋 Table of Contents
+- **Zero-config monorepo** — Turborepo + pnpm workspace, pre-configured and ready to go
+- **Infrastructure as Code** — AWS CDK stacks for Amplify Hosting and SES email, deploy with one command
+- **Modern stack** — Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
+- **CI/CD included** — GitHub Actions for lint, build, test, and CDK deployment
+- **AI-friendly** — Ships with `CLAUDE.md` for Claude Code / AI-assisted development
 
-- [Features](#-features)
-- [Project Structure](#-project-structure)
-- [Quick Start](#-quick-start)
-- [Deploy to AWS](#-deploy-to-aws)
-- [Required Environment Variables & Secrets](#-required-environment-variables--secrets)
-- [Available Commands](#-available-commands)
-- [Documentation](#-documentation)
-
----
-
-## ✨ Features
+## Tech Stack
 
 | Technology | Description |
 |------------|-------------|
-| 🚀 **Turborepo** | High-performance build system and monorepo management |
-| ⚡ **Next.js 15** | App Router + React 19 + SSR support |
-| ☁️ **AWS CDK** | Infrastructure as Code for reproducibility |
-| 🎨 **Tailwind CSS** | Utility-first styling |
-| 🔄 **GitHub Actions** | Complete CI/CD pipeline |
-| 📦 **pnpm** | Fast and efficient package management |
-| 🐳 **Devcontainer** | Consistent development environment |
+| **Turborepo** | High-performance build system and monorepo management |
+| **Next.js 16** | App Router + React 19 + SSR support |
+| **AWS CDK** | Infrastructure as Code for reproducibility |
+| **AWS SES** | Email delivery (contact form) |
+| **Tailwind CSS 4** | Utility-first styling |
+| **GitHub Actions** | Complete CI/CD pipeline |
+| **pnpm** | Fast and efficient package management |
+| **Devcontainer** | Consistent development environment |
 
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 next-amplify-starter-kit/
@@ -52,52 +45,43 @@ next-amplify-starter-kit/
 └── .github/workflows/       # CI/CD Definitions
 ```
 
----
-
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
 | Tool | Minimum Version | Recommended |
 |------|-----------------|-------------|
 | Node.js | 18.17.0 | 20.x LTS |
-| pnpm | 8.0.0 | 9.x |
-| Docker | - | Latest (When using Devcontainer) |
+| pnpm | 8.0.0 | 9.x+ |
+| Docker | — | Latest (for Devcontainer) |
 
-### 1. Clone the Repository
+### Setup
 
 ```bash
+# Clone
 git clone https://github.com/i-Willink-Inc/next-amplify-starter-kit.git
 cd next-amplify-starter-kit
-```
 
-### 2. Install Dependencies
-
-```bash
+# Install dependencies
 pnpm install
-```
 
-### 3. Start Development Server
-
-```bash
+# Start dev server
 pnpm dev
 ```
 
-Access the application at http://localhost:3000.
+Open http://localhost:3000.
 
 ### Using Devcontainer (Recommended)
 
-1. Start Docker Desktop or Rancher Desktop.
-2. Open the project in VS Code.
+1. Start Docker Desktop or Rancher Desktop
+2. Open the project in VS Code
 3. Command Palette (Ctrl+Shift+P) → **"Dev Containers: Reopen in Container"**
 
-> **Note**: For Docker context settings, please refer to the [Devcontainer Guide](docs/20_development/devcontainer-guide.md).
+See [Devcontainer Guide](docs/20_development/devcontainer-guide.md) for details.
 
----
+## Deploy to AWS
 
-## ☁️ Deploy to AWS
-
-### Deploy Flow
+### Deployment Flow
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -113,104 +97,83 @@ Access the application at http://localhost:3000.
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-### Pattern 1: Deploy from Local (Recommended for Initial Setup)
-
-Easy deployment using `.env` file.
+### Option A: Local Deploy (recommended for first setup)
 
 ```bash
-# 1. Setup Environment Variables
+# Set up environment variables
 cp infra/.env.example infra/.env
-# Edit infra/.env to set AWS credentials and GITHUB_TOKEN
+# Edit infra/.env with your AWS credentials and GITHUB_TOKEN
 
-# 2. CDK Deploy
+# Deploy
 cd infra
 npx cdk deploy
 ```
 
-### Pattern 2: Auto Deploy from GitHub Actions
+### Option B: GitHub Actions (automated)
 
-1. Set credentials in GitHub Secrets (see below).
-2. Modify files under `infra/` and merge to `main`.
-3. GitHub Actions automatically executes CDK deploy.
+1. Add AWS credentials to GitHub Secrets (OIDC or Access Key)
+2. Push changes to `infra/` on `main`
+3. GitHub Actions runs CDK deploy automatically
 
-For detailed instructions, refer to the [Deployment Guide](docs/30_operations/deployment.md).
+See [Deployment Guide](docs/30_operations/deployment.md) for full instructions.
 
----
+## Required Secrets
 
-## 🔐 Required Environment Variables & Secrets
+### AWS Secrets Manager
 
-### AWS Secrets Manager (Required)
+| Secret Name | Description |
+|-------------|-------------|
+| `github/amplify-token` | GitHub PAT with `repo` + `admin:repo_hook` scopes |
 
-| Secret Name | Value | Description |
-|-------------|-------|-------------|
-| `github/amplify-token` | `ghp_xxxxxxxx` | GitHub Personal Access Token |
+### GitHub Secrets (for CI/CD deploy)
 
-**Required GitHub PAT Scopes:**
-- `repo` - Full control of private repositories
-- `admin:repo_hook` - Full control of repository hooks
+**OIDC (recommended):**
 
-### Local Environment Variables (For Pattern 1)
-
-| Environment Variable | Example | Description |
-|----------------------|---------|-------------|
-| `AWS_ACCESS_KEY_ID` | `AKIAXXXXXXXX` | IAM Access Key ID |
-| `AWS_SECRET_ACCESS_KEY` | `xxxxxxxx` | IAM Secret Access Key |
-| `AWS_DEFAULT_REGION` | `ap-northeast-1` | Default Region |
-
-### GitHub Secrets (For Pattern 2)
-
-#### Method A: OIDC Authentication (Recommended)
-
-| Secret Name | Example |
-|-------------|---------|
+| Secret | Example |
+|--------|---------|
 | `AWS_ROLE_ARN` | `arn:aws:iam::123456789012:role/GitHubActionsRole` |
 
-#### Method B: Access Key Authentication
+**Access Key (alternative):**
 
-| Secret Name | Example |
-|-------------|---------|
+| Secret | Example |
+|--------|---------|
 | `AWS_ACCESS_KEY_ID` | `AKIAXXXXXXXX` |
 | `AWS_SECRET_ACCESS_KEY` | `xxxxxxxx` |
 
----
-
-## 📋 Available Commands
+## Commands
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev` | Start development server |
+| `pnpm dev` | Start dev server |
 | `pnpm build` | Production build |
 | `pnpm lint` | Run ESLint |
 | `pnpm format` | Format with Prettier |
 | `pnpm test` | Run tests |
 
-### CDK Commands (infra/)
+### CDK Commands (from `infra/`)
 
 | Command | Description |
 |---------|-------------|
-| `npx cdk diff` | Compare stack with deployed version |
+| `npx cdk diff` | Preview changes |
 | `npx cdk deploy` | Deploy stack |
 | `npx cdk synth` | Generate CloudFormation template |
 
----
+## Documentation
 
-## 📚 Documentation
+| Document | Audience | Description |
+|----------|----------|-------------|
+| [Project Plan](docs/00_project/PROJECT_PLAN.md) | Everyone | Project overview and plan |
+| [Getting Started](docs/20_development/getting-started.md) | Developers | Dev environment setup |
+| [Devcontainer Guide](docs/20_development/devcontainer-guide.md) | Developers | Docker dev environment |
+| [SES Email Guide](docs/20_development/ses-email-guide.md) | Developers | Email functionality |
+| [Deployment Guide](docs/30_operations/deployment.md) | Operators | AWS deployment steps |
 
-| Document | Target | Description |
-|----------|--------|-------------|
-| [Documentation Rules](docs/00_project/DOCUMENT_RULES.md) | Developers | How to write documentation |
-| [Getting Started](docs/20_development/getting-started.md) | Developers | Setting up development environment |
-| [Devcontainer Guide](docs/20_development/devcontainer-guide.md) | Developers | How to use Docker dev environment |
-| [Deployment Guide](docs/30_operations/deployment.md) | Operators | AWS deployment instructions |
+## Contributing
 
----
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-## 🤝 Contribution
+We use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages.
 
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+## License
 
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE)
