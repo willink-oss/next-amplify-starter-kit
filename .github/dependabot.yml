@@ -1,13 +1,25 @@
 version: 2
 updates:
+  # minor / patch bumps are bundled into one PR so that the open PR limit is not
+  # exhausted by small updates (once 10 npm PRs are open, Dependabot stops
+  # raising new ones). Major bumps stay as individual PRs for separate review.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "daily"
     open-pull-requests-limit: 10
-  
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    groups:
+      github-actions:
+        patterns:
+          - "*"
